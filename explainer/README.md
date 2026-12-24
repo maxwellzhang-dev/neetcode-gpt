@@ -7,7 +7,7 @@ Changes from the original:
 
 - GPT-2, ONNX Runtime and the GPT-2 tokenizer are replaced by the course model, run by `../web/gpt.js`.
 - Text is split into characters, and only the last 12 are used so that the drawing stays readable.
-- Explanations, sizes and formulas describe this model. The long article is replaced by a short page.
+- The step-by-step text is rewritten from my course notes. Sizes and formulas describe this model. The long article is replaced by a short page.
 - Analytics, web fonts and CDN files are removed.
 
 ```bash

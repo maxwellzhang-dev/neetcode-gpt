@@ -83,10 +83,14 @@ python -m unittest tests.test_demo          # needs Node; checks the browser mod
 
 ## Course
 
-This project was built by completing the [NeetCode ML Course](https://neetcode.io/practice?tab=coreSkills&topic=Machine+Learning):
-- Math Foundations (gradient descent, activations, loss functions)
-- Neural Networks from scratch (neuron, backprop, MLP)
-- PyTorch fundamentals
-- NLP pipeline (embeddings, tokenization, attention)
-- Transformer architecture
-- GPT model + text generation
+All 36 problems of the [NeetCode ML course](https://neetcode.io/practice/machine-learning), each linked to its solution:
+
+| Stage | Problems |
+| --- | --- |
+| Math Foundations | [Gradient descent optimizer](foundations/gradient_descent.py) · [Activation functions](foundations/activations.py) · [Softmax function](foundations/softmax.py) · [Cross-entropy loss](foundations/loss.py) · [Linear regression forward pass](foundations/linear_regression.py) · [Linear regression training](foundations/linear_regression_training.py) |
+| Build a Neural Net | [Single neuron forward pass](foundations/neuron.py) · [Backpropagation](foundations/backprop.py) · [Multi-layer backpropagation](foundations/multi_layer_backprop.py) · [MLP from scratch](foundations/mlp.py) · [Weight initialization](foundations/weight_init.py) |
+| PyTorch | [PyTorch basics](foundations/pytorch_basics.py) · [Layer normalization](model/normalization.py) · [Batch normalization](model/batch_normalization.py) · [RMS normalization](model/rms_normalization.py) |
+| Training | [Training loop](foundations/training_loop.py) · [Training diagnostics](foundations/training_diagnostics.py) · [Dead ReLU detector](foundations/dead_relu_detector.py) · [Digit classifier](foundations/digit_classifier.py) |
+| NLP | [Word embeddings](model/embeddings.py) · [NLP preprocessing](data/nlp_preprocessing.py) · [Sentiment analysis](foundations/sentiment.py) · [Positional encoding](model/positional_encoding.py) |
+| Attention & Transformers | [Self-attention head](model/attention.py) · [Multi-headed self-attention](model/multi_head_attention.py) · [Transformer block](model/transformer.py) |
+| Build GPT | [BPE tokenizer](data/tokenizer.py) · [Character-level encode/decode](data/vocab.py) · [Tokenization edge cases](data/tokenizer_utils.py) · [Batched training data](data/loader.py) · [GPT dataset preparation](data/dataset.py) · [GPT model](model/gpt.py) · [GPT training loop](train.py) · [Text generation](generate.py) · [KV-Cache for fast inference](model/kv_cache.py) · [Grouped query attention](model/grouped_query_attention.py) |

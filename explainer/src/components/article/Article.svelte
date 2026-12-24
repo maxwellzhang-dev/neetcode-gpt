@@ -1,9 +1,8 @@
 <div id="description">
 	<h1>About this page</h1>
 	<p>
-		This is a GPT built from scratch in PyTorch while completing the NeetCode machine learning
-		course. It was trained on Tiny Shakespeare and predicts one character at a time. The text it
-		writes looks like a play but mostly makes no sense, and it cannot answer questions.
+		My GPT from the NeetCode machine learning course, trained on Tiny Shakespeare. It predicts one
+		character at a time. The output has the format of a play but mostly makes no sense.
 	</p>
 
 	<div class="scroll">
@@ -22,7 +21,7 @@
 		</table>
 	</div>
 
-	<h2>What is real here</h2>
+	<h2>What is computed</h2>
 	<p>
 		The attention values, logits and probabilities come from the trained model, computed in your
 		browser. The colors inside vectors and weight matrices are illustrative. To keep the drawing
@@ -36,8 +35,8 @@
 		<a href="https://github.com/poloclub/transformer-explainer">Transformer Explainer</a> by Aeree
 		Cho, Grace C. Kim, Alexander Karpekov, Alec Helbling, Jay Wang, Seongmin Lee, Benjamin Hoover and
 		Polo Chau at the Georgia Institute of Technology, used under the
-		<a href="./LICENSE.txt">MIT License</a>. This version replaces GPT-2 with the course model. The
-		original authors are not affiliated with it.
+		<a href="./LICENSE.txt">MIT License</a>. I replaced GPT-2 with my
+		course model and rewrote the step-by-step text from my course notes.
 	</p>
 </div>
 
