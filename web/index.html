@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A GPT built from scratch</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f5; --ink:#1d2421; --dim:#5b6661; --line:#ccd3cf; --field:#fff; --accent:#17634a; --on:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141917; --ink:#e4eae7; --dim:#9aa7a1; --line:#34403b; --field:#1b2220; --accent:#7fd0b0; --on:#10201a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 56px; }
+  header { display:flex; justify-content:space-between; align-items:start; gap:16px; }
+  h1 { font-size:28px; line-height:1.25; margin:0 0 8px; }
+  p { margin:0 0 16px; } .dim { color:var(--dim); font-size:14px; }
+  label { display:block; font-size:14px; margin-bottom:6px; }
+  textarea { width:100%; min-height:76px; resize:vertical; }
+  textarea, output { font:15px/1.6 ui-monospace,Menlo,Consolas,monospace; }
+  textarea, output, button { border:1px solid var(--line); border-radius:6px; background:var(--field); color:var(--ink); padding:10px 12px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:16px 0; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  button { font:inherit; min-height:44px; cursor:pointer; }
+  button.main { background:var(--accent); color:var(--on); border-color:var(--accent); padding:10px 24px; }
+  a { color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  output { display:block; min-height:300px; margin:16px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  output b { color:var(--accent); font-weight:600; }
+  #status { min-height:24px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1 data-t="title"></h1><button id="lang"></button></header>
+  <p data-t="intro"></p>
+  <p><a href="explainer/" data-t="inside"></a> <span class="dim" data-t="insideNote"></span></p>
+  <form id="form">
+    <label for="prompt" data-t="prompt"></label>
+    <textarea id="prompt" maxlength="500" spellcheck="false">ROMEO:</textarea>
+    <div class="row">
+      <div><label for="temp"><span data-t="temp"></span> <span id="tempv"></span></label><input id="temp" type="range" min="0.2" max="1.4" step="0.1" value="0.8"></div>
+      <div><label for="len"><span data-t="len"></span> <span id="lenv"></span></label><input id="len" type="range" min="100" max="1000" step="100" value="400"></div>
+    </div>
+    <button class="main" id="go"></button>
+  </form>
+  <output id="out"></output>
+  <p class="dim" id="status" role="status"></p>
+  <p class="dim" id="facts"></p>
+</main>
+<script src="model.js"></script>
+<script src="gpt.js"></script>
+<script>
+const TEXT = {
+  zh: { title:"从零写的 GPT", inside:"看看模型内部怎么计算", insideNote:"（英文页面，建议用电脑打开）", lang:"English", go:"生成", stop:"停止", prompt:"开头（英文）", temp:"随机程度", len:"生成字数",
+    intro:"输入一段英文开头，模型会逐个字符往下写。它是一个只读过莎士比亚的小型教学模型：写得出剧本的样子，但内容大多不通顺，也不会回答问题。",
+    empty:"请输入英文开头，模型只认识英文字母和常见标点。", skipped:"已忽略模型不认识的字符。", missing:"没有找到 model.js，请先运行 python demo.py train。",
+    done:(n,s)=>`${n} 个字符，每秒 ${s} 个，全部在你的浏览器里计算。`,
+    facts:m=>`${m.params.toLocaleString()} 个参数 · ${m.config.num_blocks} 层 · ${m.config.num_heads} 个注意力头 · 训练 ${m.steps.toLocaleString()} 步 · 验证集 loss ${m.val_loss}` },
+  en: { title:"A GPT built from scratch", inside:"See inside the model", insideNote:"(best on a computer)", lang:"中文", go:"Generate", stop:"Stop", prompt:"Opening text", temp:"Randomness", len:"Characters to write",
+    intro:"Type an opening and the model continues it one character at a time. It is a small teaching model that has only read Shakespeare: the output looks like a play but mostly makes no sense, and it can't answer questions.",
+    empty:"Type an opening using English letters and common punctuation.", skipped:"Characters the model doesn't know were skipped.", missing:"model.js is missing. Run python demo.py train first.",
+    done:(n,s)=>`${n} characters at ${s} per second, all computed in your browser.`,
+    facts:m=>`${m.params.toLocaleString()} parameters · ${m.config.num_blocks} layers · ${m.config.num_heads} attention heads · ${m.steps.toLocaleString()} training steps · validation loss ${m.val_loss}` }
+};
+const $ = id => document.getElementById(id);
+let lang = "en", running = false, status = () => "";
+const gpt = globalThis.GPT_MODEL && new GPT(GPT_MODEL);
+
+function render() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = t.title;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+  $("lang").textContent = t.lang;
+  $("go").textContent = running ? t.stop : t.go;
+  $("tempv").textContent = $("temp").value;
+  $("lenv").textContent = $("len").value;
+  $("status").textContent = status(t);
+  $("facts").textContent = gpt ? t.facts(GPT_MODEL) : "";
+}
+$("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; render(); };
+$("temp").oninput = $("len").oninput = render;
+
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  if (running) { running = false; return; }
+  const text = $("prompt").value, ids = gpt.encode(text);
+  if (!ids.length) { status = t => t.empty; render(); return; }
+  const skipped = ids.length < [...text].length;
+  status = t => skipped ? t.skipped : "";
+  running = true; render();
+  const total = +$("len").value, temperature = +$("temp").value;
+  const opening = document.createElement("b"), body = document.createTextNode("");
+  opening.textContent = ids.map(i => gpt.chars[i]).join("");
+  $("out").replaceChildren(opening, body);
+  gpt.reset();
+  let logits, count = 0, busy = 0;
+  for (const id of ids) logits = gpt.step(id);
+  while (running && count < total) {
+    const start = performance.now();
+    let piece = "";
+    do {
+      const id = gpt.sample(logits, temperature);
+      piece += gpt.chars[id];
+      logits = gpt.step(id);
+      count++;
+    } while (count < total && performance.now() - start < 12);
+    busy += performance.now() - start;
+    body.appendData(piece);
+    await new Promise(r => setTimeout(r, 16));
+  }
+  running = false;
+  const speed = Math.round(count / busy * 1000);
+  status = t => (skipped ? t.skipped + " " : "") + t.done(count, speed);
+  render();
+};
+if (!gpt) { $("go").disabled = true; status = t => t.missing; }
+render();
+</script>
+</body>
+</html>

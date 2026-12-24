@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Inside a GPT built from scratch</title>
+		<meta
+			name="description"
+			content="See the attention and next-character probabilities of a small GPT, computed in your browser."
+		/>
+		<!-- Shared with the plain demo in web/, one level above the build output. -->
+		<script src="%sveltekit.assets%/../model.js"></script>
+		<script src="%sveltekit.assets%/../gpt.js"></script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
